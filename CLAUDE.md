@@ -77,8 +77,8 @@ doesn't serve a static export.
   Clifton Suspension Bridge. The gorge is always there, and every other
   line draws itself (stroke offset) over its own `--from`/`--len` share
   of `--build`, which is `--scene` scaled to 0 to 1, so the bridge goes
-  up continuously from the first case study to the last. It replaced
-  five photo renders that crossfaded, which showed two different
+  up continuously from the first case study to the last. One drawing
+  rather than a set of images, because crossfading stills shows two
   pictures at once mid-scroll. The line colour follows `--scene-tone`.
   Each scene's `.scene-wash` fades the bridge behind its heading.
 - **Pointer effects** (in `StickyStack`, mouse only, off without

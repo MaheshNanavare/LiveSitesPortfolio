@@ -12,18 +12,27 @@ const SAG = 446;
 const CHAIN_GAP = 10;
 const HANGER_GAP = 23.5;
 const ANCHOR = { x: 24, y: 452 };
+// Hangers shorter than this would only be a dot where the chain meets the deck.
+const MIN_HANGER = 8;
 
 // When a line is drawn, as a share of the way through the case studies:
 // it starts at `from` and takes `len`. See .bridge-line in globals.css.
 const draw = (from: number, len: number) =>
   ({ "--from": from.toFixed(3), "--len": len.toFixed(3) }) as CSSProperties;
 
-function Line({ d, from, len, className = "" }: { d: string; from: number; len: number; className?: string }) {
+function Line({
+  d,
+  from,
+  len,
+  className = "",
+}: {
+  d: string;
+  from: number;
+  len: number;
+  className?: string;
+}) {
   return <path d={d} pathLength={1} style={draw(from, len)} className={`bridge-line ${className}`} />;
 }
-
-// Hangers shorter than this would only be a dot where the chain meets the deck.
-const MIN_HANGER = 8;
 
 // The chain between the towers is a parabola, and the one from a tower down
 // to its anchorage is straight. Both give the height of the lower chain.

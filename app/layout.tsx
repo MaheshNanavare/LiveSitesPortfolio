@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://maheshnanavare.co.uk"),
   title: "Mahesh Nanavare | Software Developer, Bristol",
   description:
-    "Mahesh Nanavare, a full-stack software developer in Bristol, UK. Junior developer at Occasia. MSc Computer Science, University of Bristol.",
+    "Mahesh Nanavare, a full-stack software developer in Bristol, UK. Volunteer junior developer at Occasia. MSc Computer Science, University of Bristol.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

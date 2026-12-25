@@ -150,6 +150,201 @@ body {
   background-size: 18px 18px;
 }
 
+/* Dots near the pointer light up. The layer repeats the panel's own grid, so
+   its dots land on the ones already there. A stuck panel is always a
+   stacking context, so z-index -1 puts it above the panel's background and
+   below its content. StickyStack sets data-lit, --mx and --my. */
+@media (hover: hover) and (pointer: fine) {
+  .motion > .dots-dark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--color-signal) 55%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 18px 18px;
+    mask-image: radial-gradient(circle 220px at var(--mx, 50%) var(--my, 50%), #000, transparent);
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  .motion > .dots-dark[data-lit]::before {
+    opacity: 1;
+  }
+}
+
+/* Tilt with depth. [data-tilt] leans towards the pointer and its
+   [data-depth] layers step forwards or back by --depth, so they shift
+   against each other. overflow, filter, backdrop-filter, clip-path or
+   opacity on an element flattens the layers inside it, so preserve-3d goes
+   only on plain wrappers. Nothing is transformed at rest, which keeps text
+   sharp. Tailwind's hover classes move the same elements with translate and
+   rotate, so those keep their own 500ms transition here. */
+@media (hover: hover) and (pointer: fine) {
+  .motion [data-tilt],
+  .motion [data-tilt-layers] {
+    transform-style: preserve-3d;
+  }
+
+  .motion [data-tilt],
+  .motion [data-depth] {
+    transition:
+      transform 300ms ease-out,
+      translate 500ms ease-out,
+      rotate 500ms ease-out;
+  }
+
+  .motion [data-tilting] {
+    transform: perspective(900px) rotateX(var(--tx)) rotateY(var(--ty));
+    transition-duration: 120ms, 500ms, 500ms;
+  }
+
+  .motion [data-tilting] [data-depth] {
+    transform: translateZ(var(--depth)) scale(var(--depth-scale, 1));
+  }
+}
+
+/* The hero. The yellow block sits behind the portrait, down and to the
+   right. Perspective would shrink it out of sight at that depth, so
+   --depth-scale undoes the shrinking: (900 + 40) / 900. */
+.hero-block {
+  --depth: -40px;
+  --depth-scale: 1.0444;
+  translate: 14px 14px;
+}
+
+.status-dot {
+  position: relative;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-signal);
+}
+
+/* Room below for descenders and commas, cancelled out by the margin so the
+   lines stay as tight as plain text */
+.hero-word {
+  display: inline-block;
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+  vertical-align: top;
+}
+
+.hero-word > span {
+  display: inline-block;
+}
+
+/* The hero's load sequence: the headline rises word by word, the rest of
+   the text follows, and the portrait wipes in from the bottom before the
+   yellow block slides out from under it. Plain CSS rather than .motion,
+   which only arrives after hydration: the hero would show, hide and then
+   animate. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-word {
+    /* Vertical only, so a word wider than a narrow phone isn't cut off */
+    overflow-y: clip;
+  }
+
+  .hero-word > span {
+    animation: hero-word 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(100ms + var(--word) * 60ms);
+  }
+
+  .hero-rise {
+    animation: hero-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) 550ms both;
+  }
+
+  .hero-frame {
+    animation: hero-wipe 900ms cubic-bezier(0.65, 0, 0.35, 1) 200ms both;
+  }
+
+  .hero-frame > * {
+    animation: hero-settle 1300ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+  }
+
+  .hero-block {
+    animation: hero-block 500ms cubic-bezier(0.16, 1, 0.3, 1) 1100ms both;
+  }
+
+  .status-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: status-pulse 2s ease-out infinite;
+  }
+}
+
+@keyframes hero-word {
+  from {
+    translate: 0 110%;
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+@keyframes hero-wipe {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    scale: 1.12;
+  }
+}
+
+/* Hidden until it moves, or it would show through where the portrait
+   hasn't wiped in yet */
+@keyframes hero-block {
+  from {
+    visibility: hidden;
+    translate: 0 0;
+  }
+}
+
+@keyframes status-pulse {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+
+/* The header follows the page: StickyStack sets --page-progress and
+   data-section on <html>. */
+.page-progress {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--color-signal);
+  transform: scaleX(var(--page-progress, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
+
+[data-section="experience"] [data-nav="experience"],
+[data-section="work"] [data-nav="work"] {
+  color: var(--color-on-iron);
+  box-shadow: 0 2px 0 var(--color-signal);
+}
+
 /* The case studies (see app/page.tsx): scenes in one panel whose content
    scrolls over a shared background that stays put. StickyStack sets
    --scene-tone (0 lightest to 1 darkest, blending between each scene's
@@ -197,6 +392,8 @@ body {
   top: var(--nav-height, 0px);
   height: calc(100vh - var(--nav-height, 0px));
   max-height: 100%;
+  /* On a wide, short screen the drawing is taller than the frame */
+  overflow: clip;
   background-image: radial-gradient(
     color-mix(in srgb, rgb(255 255 255 / 0.055) calc(var(--scene-tone, 0) * 100%), rgb(19 35 44 / 0.07))
       1px,
@@ -205,37 +402,56 @@ body {
   background-size: 18px 18px;
 }
 
-.bridge-stages {
+/* The bridge is drawn in the drawing's own 1600-wide units, so --unit is
+   how many of them make one screen pixel at this width, which keeps the
+   lines hairlines. It always spans the frame and sits on its bottom edge.
+   --build (set by BridgeBackdrop) runs from 0 at the first case study to
+   1 at the last. The ink turns light as the ground darkens, switching
+   around the middle grey, where neither would show. */
+.bridge-drawing {
+  --unit: 1.1;
+  --lit: clamp(0, (var(--scene-tone, 0) - 0.4) * 5, 1);
   position: absolute;
-  inset: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-on-iron) calc(var(--lit) * 100%), var(--color-ink));
+  stroke-width: calc(var(--unit) * 1.25);
+  opacity: 0.5;
+}
+
+/* Each line has a length of 1 (pathLength), so the offset is the share of
+   it still to draw. */
+.bridge-line {
+  stroke-dasharray: 1px;
+  stroke-dashoffset: calc(
+    (1 - clamp(0, (var(--build) - var(--from)) / var(--len), 1)) * 1px
+  );
+}
+
+.bridge-chain {
+  stroke-width: calc(var(--unit) * 2.25);
+}
+
+.bridge-ground {
   opacity: 0.7;
 }
 
-/* Each stage shows fully when --scene reaches its --stage, and blends with
-   the stage either side of that: both are opaque halfway, so what the two
-   share never thins out. The last stage stays once it's reached. Filter
-   per image rather than on the frame, so the fades don't refilter the
-   whole frame. */
-.bridge-stage {
-  --away: calc(var(--stage) - var(--scene, 0));
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 30% 100%;
-  filter: saturate(0.85);
-  opacity: clamp(0, 2 - 2 * max(var(--away), -1 * var(--away)), 1);
-  transition: opacity 160ms linear;
+@media (max-width: 80rem) {
+  .bridge-drawing {
+    --unit: 1.6;
+  }
 }
 
-.bridge-stage-last {
-  opacity: clamp(0, 2 - 2 * var(--away), 1);
-}
-
-@media (min-width: 48rem) {
-  .bridge-stage {
-    object-position: 50% 100%;
+/* On a phone the whole elevation would be a strip, so it's drawn wider than
+   the screen, from just outside one tower to just outside the other. */
+@media (max-width: 48rem) {
+  .bridge-drawing {
+    --unit: 2.6;
+    left: -30%;
+    width: 160%;
   }
 }
 

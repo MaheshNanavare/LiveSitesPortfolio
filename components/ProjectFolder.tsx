@@ -1,8 +1,13 @@
+import type { CSSProperties } from "react";
 import type { Project } from "@/data/projects";
 import type { ResolvedScreenshot } from "@/lib/media";
 
-// A folder holding three screenshots that fan out on hover. Links down
-// to the project's own section on the page.
+const depth = (px: number) => ({ "--depth": `${px}px` }) as CSSProperties;
+
+// A folder holding three screenshots that fan out on hover, while the whole
+// folder tilts towards the pointer with its layers at different depths (see
+// data-tilt in globals.css). Links down to the project's own section on the
+// page.
 export default function ProjectFolder({
   project,
   shots,
@@ -20,25 +25,35 @@ export default function ProjectFolder({
       className="group block rounded-2xl"
       aria-label={`${project.name}, ${project.role}. See three pages from the live site.`}
     >
-      <div className="relative mx-auto aspect-[4/3] w-full max-w-[22rem] transition-transform duration-500 ease-out group-hover:-translate-y-2 group-focus-visible:-translate-y-2">
+      <div
+        data-tilt="8"
+        className="relative mx-auto aspect-[4/3] w-full max-w-[22rem] transition-transform duration-500 ease-out group-hover:-translate-y-2 group-focus-visible:-translate-y-2"
+      >
         <FolderShape className="fill-iron-raised stroke-iron-rule" />
 
-        <div aria-hidden className="absolute inset-x-[10%] top-[20%] bottom-[18%]">
+        <div aria-hidden data-tilt-layers className="absolute inset-x-[10%] top-[20%] bottom-[18%]">
           <Sheet
             shot={left}
+            depthPx={20}
             className="left-0 top-[16%] w-[58%] -rotate-[8deg] group-hover:-translate-x-[12%] group-hover:-translate-y-[10%] group-hover:-rotate-[15deg] group-focus-visible:-translate-x-[12%] group-focus-visible:-rotate-[15deg]"
           />
           <Sheet
             shot={right}
+            depthPx={20}
             className="right-0 top-[16%] w-[58%] rotate-[8deg] group-hover:translate-x-[12%] group-hover:-translate-y-[10%] group-hover:rotate-[15deg] group-focus-visible:translate-x-[12%] group-focus-visible:rotate-[15deg]"
           />
           <Sheet
             shot={front}
+            depthPx={45}
             className="left-1/2 top-0 z-10 w-[64%] -translate-x-1/2 group-hover:-translate-y-[22%] group-focus-visible:-translate-y-[22%]"
           />
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 z-20 flex h-[44%] flex-col justify-end rounded-2xl border border-white/10 bg-iron/60 p-4 backdrop-blur-md sm:p-5">
+        <div
+          data-depth
+          style={depth(60)}
+          className="absolute inset-x-0 bottom-0 z-20 flex h-[44%] flex-col justify-end rounded-2xl border border-white/10 bg-iron/60 p-4 backdrop-blur-md sm:p-5"
+        >
           <span className="text-xs text-on-iron-muted tabular-nums">
             {String(index + 1).padStart(2, "0")}
           </span>
@@ -73,9 +88,19 @@ function FolderShape({ className }: { className: string }) {
   );
 }
 
-function Sheet({ shot, className }: { shot: ResolvedScreenshot; className: string }) {
+function Sheet({
+  shot,
+  depthPx,
+  className,
+}: {
+  shot: ResolvedScreenshot;
+  depthPx: number;
+  className: string;
+}) {
   return (
     <div
+      data-depth
+      style={depth(depthPx)}
       className={`absolute aspect-[16/10] overflow-hidden rounded-md border border-white/10 bg-iron shadow-[0_12px_30px_-10px_rgb(0_0_0/0.6)] transition-transform duration-500 ease-out ${className}`}
     >
       {shot.ready ? (

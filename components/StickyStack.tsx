@@ -11,10 +11,69 @@ const CORNER_PX = 28;
 // top), so the new tone is in place before the new scene reaches the middle.
 const TONE_FROM = 0.85;
 const TONE_TO = 0.55;
+// A followed anchor link can land a fraction of a pixel short of the header.
+const ANCHOR_SLACK_PX = 2;
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const ease = (t: number) => t * t * (3 - 2 * t);
 const round = (n: number) => Math.round(n * 1000) / 1000;
+
+// The dot glow and the tilt (see StickyStack below). Returns a clean-up.
+function startPointerEffects(root: HTMLElement) {
+  const tilts = Array.from(root.querySelectorAll<HTMLElement>("[data-tilt]"));
+  let lit: HTMLElement | null = null;
+  let tilting: HTMLElement | null = null;
+  let pointer: PointerEvent | null = null;
+  let raf = 0;
+
+  const update = () => {
+    raf = 0;
+    const target = pointer?.target instanceof Element ? pointer.target : null;
+    const panel = target?.closest<HTMLElement>("[data-panel].dots-dark") ?? null;
+    const tilt = (target && tilts.find((el) => el.parentElement?.contains(target))) ?? null;
+    const panelRect = panel?.getBoundingClientRect();
+    const area = tilt?.parentElement?.getBoundingClientRect();
+
+    if (lit !== panel) lit?.removeAttribute("data-lit");
+    if (tilting !== tilt) tilting?.removeAttribute("data-tilting");
+    lit = panel;
+    tilting = tilt;
+    if (!pointer) return;
+
+    if (panel && panelRect) {
+      panel.style.setProperty("--mx", `${Math.round(pointer.clientX - panelRect.left)}px`);
+      panel.style.setProperty("--my", `${Math.round(pointer.clientY - panelRect.top)}px`);
+      panel.setAttribute("data-lit", "");
+    }
+    if (tilt && area) {
+      const max = Number(tilt.dataset.tilt);
+      // -1 to 1 from one edge of the element to the other. Its size comes from
+      // offsetWidth, which ignores the tilt, and its middle from the hover area.
+      const across = (pointer.clientX - area.left - area.width / 2) / tilt.offsetWidth;
+      const down = (pointer.clientY - area.top - area.height / 2) / tilt.offsetHeight;
+      const x = clamp(across + 0.5) * 2 - 1;
+      const y = clamp(down + 0.5) * 2 - 1;
+      tilt.style.setProperty("--tx", `${round(-y * max)}deg`);
+      tilt.style.setProperty("--ty", `${round(x * max)}deg`);
+      tilt.setAttribute("data-tilting", "");
+    }
+  };
+
+  const onPointer = (event: PointerEvent) => {
+    pointer = event.type === "pointerleave" ? null : event;
+    if (!raf) raf = requestAnimationFrame(update);
+  };
+  root.addEventListener("pointermove", onPointer);
+  root.addEventListener("pointerleave", onPointer);
+
+  return () => {
+    cancelAnimationFrame(raf);
+    root.removeEventListener("pointermove", onPointer);
+    root.removeEventListener("pointerleave", onPointer);
+    lit?.removeAttribute("data-lit");
+    tilting?.removeAttribute("data-tilting");
+  };
+}
 
 // Direct children marked data-panel stick once they've scrolled into
 // place, so the next panel slides over them while they shrink, dim and
@@ -29,6 +88,16 @@ const round = (n: number) => Math.round(n * 1000) / 1000;
 // linearly between, and --scene-tone, the data-scene number of the scene
 // in view (say 0 for light, 1 for dark), blended while each boundary
 // rises through the lower part of the screen.
+//
+// On <html> it sets --page-progress (0 to 1 down the page) and data-section
+// (the id of the last .stack-anchor to pass under the header), which style
+// the header.
+//
+// With a mouse, the dotted dark panel under the pointer gets --mx/--my and
+// data-lit, which light up its dots nearby. Elements marked data-tilt get
+// --tx/--ty and data-tilting, which lean them up to that many degrees. The
+// parent of a data-tilt element is its hover area, because the parent stays
+// still while the element moves.
 //
 // Without JS, or with reduced motion, everything scrolls normally.
 // Anchor targets should be zero-height siblings between panels (see
@@ -46,6 +115,8 @@ export default function StickyStack({ children }: { children: ReactNode }) {
       Array.from(panel.querySelectorAll<HTMLElement>("[data-scene]")),
     );
     const sceneTones = scenes.map((list) => list.map((el) => Number(el.dataset.scene) || 0));
+    const anchors = Array.from(root.querySelectorAll<HTMLElement>(":scope > .stack-anchor"));
+    const html = document.documentElement;
     const nav = document.querySelector("header");
     let navHeight = 0;
     let viewportHeight = 0;
@@ -53,11 +124,13 @@ export default function StickyStack({ children }: { children: ReactNode }) {
     let covers: number[] = [];
     let scenePositions: number[] = [];
     let tones: number[] = [];
+    let pageProgress = -1;
+    let section = "";
     let raf = 0;
 
     const measure = () => {
       navHeight = nav?.offsetHeight ?? 0;
-      document.documentElement.style.setProperty("--nav-height", `${navHeight}px`);
+      html.style.setProperty("--nav-height", `${navHeight}px`);
       const vh = window.innerHeight;
       viewportHeight = vh;
 
@@ -81,9 +154,26 @@ export default function StickyStack({ children }: { children: ReactNode }) {
       // Read every position before writing any styles.
       const tops = panels.map((panel) => panel.getBoundingClientRect().top);
       const sceneTops = scenes.map((list) => list.map((el) => el.getBoundingClientRect().top));
+      const progress = round(
+        clamp(window.scrollY / Math.max(1, html.scrollHeight - viewportHeight)),
+      );
+      const current =
+        anchors.findLast(
+          (anchor) => anchor.getBoundingClientRect().top <= navHeight + ANCHOR_SLACK_PX,
+        )?.id ?? "";
       const middle = viewportHeight / 2;
       const toneFrom = viewportHeight * TONE_FROM;
       const toneSpan = viewportHeight * (TONE_FROM - TONE_TO);
+
+      if (progress !== pageProgress) {
+        pageProgress = progress;
+        html.style.setProperty("--page-progress", String(progress));
+      }
+      if (current !== section) {
+        section = current;
+        if (section) html.dataset.section = section;
+        else delete html.dataset.section;
+      }
 
       panels.forEach((panel, i) => {
         const starts = sceneTops[i];
@@ -167,13 +257,20 @@ export default function StickyStack({ children }: { children: ReactNode }) {
       .filter((el) => !el.classList.contains("is-in"))
       .forEach((el) => revealObserver.observe(el));
 
+    const stopPointerEffects = window.matchMedia("(hover: hover) and (pointer: fine)").matches
+      ? startPointerEffects(root)
+      : undefined;
+
     return () => {
+      stopPointerEffects?.();
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
       revealObserver.disconnect();
       window.removeEventListener("resize", remeasure);
       window.removeEventListener("scroll", schedule);
-      document.documentElement.style.removeProperty("--nav-height");
+      html.style.removeProperty("--nav-height");
+      html.style.removeProperty("--page-progress");
+      delete html.dataset.section;
       panels.forEach((panel) => {
         panel.style.removeProperty("--scene");
         panel.style.removeProperty("--scene-tone");

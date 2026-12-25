@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import type { Job } from "@/data/experience";
 import type { Media } from "@/data/hero";
 import type { Project, Screenshot } from "@/data/projects";
 
@@ -49,4 +50,19 @@ export function resolveScreenshots(project: Project): ResolvedScreenshot[] {
       concept: existsInPublic(concept) ? concept : null,
     };
   });
+}
+
+export function resolveJobScreenshot(job: Job): ResolvedScreenshot {
+  const src = `/media/experience/${job.slug}/1.webp`;
+  const thumb = `/media/experience/${job.slug}/1-sm.webp`;
+
+  return {
+    ...job.screenshot,
+    src,
+    thumb: existsInPublic(thumb) ? thumb : src,
+    url: new URL(job.companyUrl).host + job.screenshot.page,
+    ready: existsInPublic(src),
+    before: null,
+    concept: null,
+  };
 }

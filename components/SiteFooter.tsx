@@ -1,3 +1,5 @@
+import CopyEmail from "@/components/CopyEmail";
+
 export default function SiteFooter() {
   const year = new Date().getFullYear();
 
@@ -5,13 +7,16 @@ export default function SiteFooter() {
     <footer className="surface-iron w-full border-t border-iron-rule">
       <div className="mx-auto max-w-6xl px-5 pt-16 pb-10 sm:px-8">
         <p className="text-on-iron-muted">Open to software developer roles. Say hello.</p>
-        <a
-          href="mailto:mpnanavare@gmail.com"
-          className="type-display mt-3 inline-block text-[clamp(1.375rem,6vw,2.5rem)] [overflow-wrap:anywhere] text-on-iron hover:text-signal transition-colors md:text-[clamp(2.5rem,5.2vw,3.75rem)]"
-        >
-          {/* When it can't fit one line, it breaks after the @ */}
-          mpnanavare@<wbr />gmail.com
-        </a>
+        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <a
+            href="mailto:mpnanavare@gmail.com"
+            className="type-display text-[clamp(1.375rem,6vw,2.5rem)] [overflow-wrap:anywhere] text-on-iron hover:text-signal transition-colors md:text-[clamp(2.5rem,5.2vw,3.75rem)]"
+          >
+            {/* When it can't fit one line, it breaks after the @ */}
+            mpnanavare@<wbr />gmail.com
+          </a>
+          <CopyEmail email="mpnanavare@gmail.com" />
+        </div>
         <div className="mt-14 flex flex-col gap-2 border-t border-iron-rule pt-6 text-sm text-on-iron-muted sm:flex-row sm:justify-between">
           <p>&copy; {year} Mahesh Nanavare</p>
           <a

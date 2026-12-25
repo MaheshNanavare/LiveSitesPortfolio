@@ -73,15 +73,51 @@ doesn't serve a static export.
   themselves. That works for links from above (the folder cards),
   because a tall panel only sticks once its end is on screen.
 - **Bridge backdrop** — `components/BridgeBackdrop.tsx` is the fixed
-  background of the case studies: the Clifton Suspension Bridge
-  construction renders in `public/media/bridge/<n>.webp` (transparent
-  WebPs, stage 1 to 5, same camera), spread across the case studies
-  and crossfading with `--scene`. With fewer than five case studies it
-  skips stages, so the last case study always shows the finished bridge.
+  background of the case studies: an inline SVG line drawing of the
+  Clifton Suspension Bridge. The gorge is always there, and every other
+  line draws itself (stroke offset) over its own `--from`/`--len` share
+  of `--build`, which is `--scene` scaled to 0 to 1, so the bridge goes
+  up continuously from the first case study to the last. It replaced
+  five photo renders that crossfaded, which showed two different
+  pictures at once mid-scroll. The line colour follows `--scene-tone`.
   Each scene's `.scene-wash` fades the bridge behind its heading.
-- **`data/experience.ts`** — jobs for the homepage Experience section,
-  newest first. `data/projects.ts` also exports `sideProject`, the
-  small "just for fun" game card under the project folders.
+- **Pointer effects** (in `StickyStack`, mouse only, off without
+  `.motion`) — the `.dots-dark` panel under the pointer gets `--mx`,
+  `--my` and `data-lit`, which light up its dots nearby in yellow.
+  `data-tilt="<max degrees>"` elements (the hero portrait and the folder
+  cards) lean towards the pointer, and the `data-depth` layers inside
+  them step to their own `--depth` in px, so they shift against each
+  other: the yellow block at -40 behind the portrait, and in a folder the
+  back sheets at 20, the front sheet at 45 and the label at 60. The
+  tilting element's parent is its hover area. Wrappers between the two
+  need `data-tilt-layers`. `overflow`, `filter`, `backdrop-filter`,
+  `clip-path` or `opacity` on any of these wrappers flattens the layers,
+  so don't combine them with `data-reveal`.
+- **Header state** — `StickyStack` sets `--page-progress` (0 to 1) and
+  `data-section` (the id of the last `.stack-anchor` passed, absent above
+  the first) on `<html>`. `app/globals.css` draws the header's progress
+  line and marks the nav link with the matching `data-nav` from them.
+- **Hero load sequence** — CSS animations in `app/globals.css`
+  (`.hero-word`, `.hero-rise`, `.hero-frame`, `.hero-block`), gated on
+  `prefers-reduced-motion` rather than `.motion`, so they run from the
+  first paint instead of after hydration. The headline is split into
+  words on the server, with the full text in the heading's `aria-label`.
+- **Logo** — the bridge-shaped M in `components/SiteNav.tsx`, repeated in
+  `app/icon.svg` (the favicon). Change both together.
+- **`data/experience.ts`** — jobs, newest first. Each `Job` has a
+  `slug`, a `summary` of the company, an `intro` (one sentence on the
+  role), a `stack`, `figures` (big numbers that count up on scroll,
+  `components/CountUp.tsx`), `groups` of points under short labels and
+  a `screenshot` of the company's public site, which
+  `lib/media.ts#resolveJobScreenshot` maps to
+  `public/media/experience/<slug>/1.webp` and `1-sm.webp`. The homepage
+  Experience section stays short: summary, intro, stack, screenshot and
+  figures. The groups are only on the job's own page,
+  `app/experience/[slug]/page.tsx` (pre-rendered with
+  `generateStaticParams`). `components/StackChips.tsx` and
+  `components/JobFigures.tsx` are shared by both.
+  `data/projects.ts` also exports `sideProject`, the small "just for
+  fun" game card under the project folders.
 - **`data/hero.ts`** — the homepage hero media (the portrait photo).
   `lib/media.ts` checks
   at build time whether a media `src` exists under `public/`; missing
@@ -89,8 +125,9 @@ doesn't serve a static export.
   (`components/MediaSlot.tsx`), so adding the file is enough.
 - **Server/client split** — `lib/posts.ts` and `lib/media.ts` use
   `fs`, so they only run in server components at build time.
-  `StickyStack` is the only `"use client"` component and receives
-  server-rendered panels as `children`. Don't import `fs`-backed
+  The `"use client"` files are `StickyStack` (which receives
+  server-rendered panels as `children`), `CompareTabs`, `CountUp` and
+  `CopyEmail` (the footer button). Don't import `fs`-backed
   modules into client components.
 - **Analytics** — `app/layout.tsx` renders `<Analytics />` from
   `@vercel/analytics/next` (Vercel Web Analytics). It only reports

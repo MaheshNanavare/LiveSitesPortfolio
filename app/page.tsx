@@ -1,13 +1,17 @@
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
+import Link from "next/link";
 import BridgeBackdrop from "@/components/BridgeBackdrop";
+import BrowserFrame from "@/components/BrowserFrame";
+import JobFigures from "@/components/JobFigures";
 import MediaSlot from "@/components/MediaSlot";
 import ProjectCaseStudy from "@/components/ProjectCaseStudy";
 import ProjectFolder from "@/components/ProjectFolder";
+import StackChips from "@/components/StackChips";
 import StickyStack from "@/components/StickyStack";
 import { experience } from "@/data/experience";
 import { projects, sideProject } from "@/data/projects";
 import { heroMedia } from "@/data/hero";
-import { resolveMedia, resolveScreenshots } from "@/lib/media";
+import { resolveJobScreenshot, resolveMedia, resolveScreenshots } from "@/lib/media";
 
 const stack = [
   { group: "Frontend", items: ["TypeScript", "React", "Next.js", "Tailwind CSS"] },
@@ -17,6 +21,8 @@ const stack = [
 ];
 
 const delay = (i: number) => ({ "--reveal-i": i }) as CSSProperties;
+
+const headline = "Full-stack developer, from React to AWS";
 
 export default function Home() {
   const work = projects.map((project) => ({
@@ -29,17 +35,33 @@ export default function Home() {
       <section data-panel className="panel surface-iron dots-dark w-full">
         <div className="mx-auto grid max-w-6xl items-end gap-10 px-5 pt-14 pb-16 sm:px-8 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:gap-12 md:pt-20 md:pb-24">
           <div>
-            <p className="text-on-iron-muted">Hi, I&apos;m Mahesh, based in Bristol, UK</p>
-            <h1 className="type-display mt-5 text-[clamp(2.75rem,7.2vw,5rem)] text-on-iron">
-              Full-stack developer, from React to AWS
+            <p className="hero-rise mb-5 inline-flex items-center gap-2.5 rounded-full border border-iron-rule px-3.5 py-1 text-sm text-on-iron">
+              <span aria-hidden className="status-dot" />
+              Open to software developer roles
+            </p>
+            <p className="hero-rise text-on-iron-muted">Hi, I&apos;m Mahesh, based in Bristol, UK</p>
+            {/* Each word rises into place, so the words are separate elements.
+                The label keeps it one heading for screen readers. */}
+            <h1
+              aria-label={headline}
+              className="type-display mt-5 text-[clamp(2.75rem,7.2vw,5rem)] text-on-iron"
+            >
+              {headline.split(" ").map((word, i) => (
+                <Fragment key={word}>
+                  {i > 0 && " "}
+                  <span aria-hidden className="hero-word">
+                    <span style={{ "--word": i } as CSSProperties}>{word}</span>
+                  </span>
+                </Fragment>
+              ))}
             </h1>
-            <p className="mt-8 max-w-[52ch] text-lg leading-relaxed text-on-iron-muted">
+            <p className="hero-rise mt-8 max-w-[52ch] text-lg leading-relaxed text-on-iron-muted">
               I build React and TypeScript front ends and serverless back ends
               on AWS, backed by PostgreSQL. I have an MSc in Computer Science
               from the University of Bristol, and I&apos;ve built and deployed
               live websites for nonprofits and a football club.
             </p>
-            <div className="mt-10 flex flex-wrap gap-3">
+            <div className="hero-rise mt-10 flex flex-wrap gap-3">
               <a
                 href="#work"
                 className="rounded-full bg-signal px-6 py-3 font-semibold text-iron hover:bg-on-iron transition-colors"
@@ -56,8 +78,13 @@ export default function Home() {
           </div>
 
           {/* Same shape as the portrait (960×1259), so none of its crop is lost */}
-          <div className="mx-auto aspect-[960/1259] w-full max-w-md overflow-hidden rounded-lg border border-iron-rule md:max-w-none">
-            <MediaSlot media={resolveMedia(heroMedia)} />
+          <div className="relative mx-auto aspect-[960/1259] w-full max-w-md md:max-w-none">
+            <div data-tilt="5" className="absolute inset-0">
+              <div aria-hidden data-depth className="hero-block absolute inset-0 rounded-lg bg-signal" />
+              <div className="hero-frame absolute inset-0 overflow-hidden rounded-lg border border-iron-rule">
+                <MediaSlot media={resolveMedia(heroMedia)} />
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -69,40 +96,50 @@ export default function Home() {
             Experience
           </h2>
           <div className="grid gap-12">
-            {experience.map((job, i) => (
-              <article key={job.company} data-reveal style={delay(i + 1)} className="border-t-4 border-ink pt-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                  <h3 className="type-wide text-xl font-extrabold text-ink">
-                    {job.role},{" "}
-                    <a
-                      href={job.companyUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline decoration-signal decoration-2 underline-offset-4 hover:text-ink-muted transition-colors"
-                    >
-                      {job.company}
-                      <span aria-hidden> ↗</span>
-                    </a>
-                  </h3>
-                  <p className="text-ink-muted tabular-nums">
-                    {job.location} · {job.dates}
-                  </p>
+            {experience.map((job) => (
+              <article key={job.company}>
+                <div data-reveal style={delay(1)} className="border-t-4 border-ink pt-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                    <h3 className="type-wide text-xl font-extrabold text-ink">
+                      {job.role},{" "}
+                      <a
+                        href={job.companyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline decoration-signal decoration-2 underline-offset-4 hover:text-ink-muted transition-colors"
+                      >
+                        {job.company}
+                        <span aria-hidden> ↗</span>
+                      </a>
+                    </h3>
+                    <p className="text-ink-muted tabular-nums">
+                      {job.location} · {job.dates}
+                    </p>
+                  </div>
                 </div>
-                <ul aria-label="Tools used" className="mt-4 flex flex-wrap gap-2">
-                  {job.stack.map((item) => (
-                    <li key={item} className="rounded-full border border-rule px-3 py-0.5 text-sm text-ink-muted">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-                <ul className="mt-6 grid gap-3">
-                  {job.points.map((point) => (
-                    <li key={point} className="flex max-w-[70ch] gap-4 text-ink">
-                      <span aria-hidden className="mt-2.5 size-2 shrink-0 bg-signal" />
-                      {point}
-                    </li>
-                  ))}
-                </ul>
+
+                <div className="mt-4 grid items-start gap-x-10 gap-y-8 lg:grid-cols-2">
+                  <div data-reveal style={delay(2)}>
+                    <p className="max-w-[62ch] text-ink-muted">{job.summary}</p>
+                    <p className="mt-3 max-w-[62ch] text-ink">{job.intro}</p>
+                    <div className="mt-5">
+                      <StackChips items={job.stack} />
+                    </div>
+                    <Link
+                      href={`/experience/${job.slug}`}
+                      className="mt-6 inline-block rounded-full bg-signal px-6 py-3 font-semibold text-iron hover:bg-iron hover:text-on-iron transition-colors"
+                    >
+                      Read about my work at {job.company}
+                    </Link>
+                  </div>
+                  <div data-reveal style={delay(3)}>
+                    <BrowserFrame shot={resolveJobScreenshot(job)} tone="light" />
+                  </div>
+                </div>
+
+                <div data-reveal style={delay(2)} className="mt-8">
+                  <JobFigures figures={job.figures} />
+                </div>
               </article>
             ))}
           </div>

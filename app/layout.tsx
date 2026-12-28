@@ -3,6 +3,8 @@ import { Archivo, Martian_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
+import { heroMedia } from "@/data/hero";
+import { siteUrl } from "@/data/site";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -18,10 +20,19 @@ const martian = Martian_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://maheshnanavare.co.uk"),
+  metadataBase: new URL(siteUrl),
   title: "Mahesh Nanavare | Software Developer, Bristol",
   description:
     "Mahesh Nanavare, a full-stack software developer in Bristol, UK. Volunteer junior developer at Occasia. MSc Computer Science, University of Bristol.",
+  // Pages inherit this, so it holds only what is true of every page. Each
+  // page sets its own canonical link; one here would point them all home.
+  openGraph: {
+    type: "website",
+    siteName: "Mahesh Nanavare",
+    locale: "en_GB",
+    images: [{ url: heroMedia.src, width: 960, height: 1259, alt: heroMedia.alt }],
+  },
+  twitter: { card: "summary" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

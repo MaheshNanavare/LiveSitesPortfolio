@@ -129,6 +129,12 @@ doesn't serve a static export.
   server-rendered panels as `children`), `CompareTabs`, `CountUp` and
   `CopyEmail` (the footer button). Don't import `fs`-backed
   modules into client components.
+- **Search** — `data/site.ts` holds the public address.
+  `app/sitemap.ts` and `app/robots.ts` are built from it, and every page
+  sets its own `alternates.canonical` (never in the layout, where all
+  pages would inherit it). `vercel.json` redirects the `vercel.app`
+  address to the real domain. The blog stays out of the sitemap until
+  its nav link is shown.
 - **Analytics** — `app/layout.tsx` renders `<Analytics />` from
   `@vercel/analytics/next` (Vercel Web Analytics). It only reports
   data on a Vercel deployment with Web Analytics enabled for the

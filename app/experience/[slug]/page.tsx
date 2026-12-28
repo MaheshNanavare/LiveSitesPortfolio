@@ -26,6 +26,7 @@ export async function generateMetadata({
   return {
     title: `${job.role}, ${job.company} | Mahesh Nanavare`,
     description: job.summary,
+    alternates: { canonical: `/experience/${slug}` },
   };
 }
 

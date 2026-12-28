@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Fragment, type CSSProperties } from "react";
 import Link from "next/link";
 import BridgeBackdrop from "@/components/BridgeBackdrop";
@@ -11,7 +12,25 @@ import StickyStack from "@/components/StickyStack";
 import { experience } from "@/data/experience";
 import { projects, sideProject } from "@/data/projects";
 import { heroMedia } from "@/data/hero";
+import { siteUrl } from "@/data/site";
 import { resolveJobScreenshot, resolveMedia, resolveScreenshots } from "@/lib/media";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+// Tells search engines who the site is about.
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Mahesh Nanavare",
+  url: siteUrl,
+  image: siteUrl + heroMedia.src,
+  jobTitle: "Software Developer",
+  address: { "@type": "PostalAddress", addressLocality: "Bristol", addressCountry: "GB" },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "University of Bristol" },
+  sameAs: ["https://github.com/MaheshNanavare"],
+};
 
 const stack = [
   { group: "Frontend", items: ["TypeScript", "React", "Next.js", "Tailwind CSS"] },
@@ -31,6 +50,11 @@ export default function Home() {
   }));
 
   return (
+    <>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
+    />
     <StickyStack>
       <section data-panel className="panel surface-iron dots-dark w-full">
         <div className="mx-auto grid max-w-6xl items-end gap-10 px-5 pt-14 pb-16 sm:px-8 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:gap-12 md:pt-20 md:pb-24">
@@ -247,5 +271,6 @@ export default function Home() {
         ))}
       </div>
     </StickyStack>
+    </>
   );
 }

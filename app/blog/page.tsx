@@ -5,6 +5,7 @@ import { formatPostDate, getAllPostsMeta } from "@/lib/posts";
 export const metadata: Metadata = {
   title: "Writing | Mahesh Nanavare",
   description: "Notes on working with small organisations and working in tech.",
+  alternates: { canonical: "/blog" },
 };
 
 export default function BlogIndex() {

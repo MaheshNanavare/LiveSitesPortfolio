@@ -86,10 +86,21 @@ export const projects: Project[] = [
   },
 ];
 
-// A small "just for fun" card under the project folders, not a case study.
-export const sideProject = {
-  name: "Dino Escape",
-  liveUrl: "https://uob-comsm0166.github.io/2025-group-13",
-  thumb: "/media/projects/dino-escape/1-sm.webp",
-  description: "A retro browser game I built with my university group in plain JavaScript.",
-};
+// Small cards under the project folders, not case studies.
+export const sideProjects = [
+  {
+    name: "PseudoChess",
+    liveUrl: "https://apps.microsoft.com/detail/9nnx2f9dwkh1",
+    thumb: "/media/projects/pseudochess/1-sm.webp",
+    description:
+      "Chess turned upside down: lose every piece, or get checkmated, to win. If you can capture, you must.",
+    linkText: "Get it from the Microsoft Store",
+  },
+  {
+    name: "Dino Escape",
+    liveUrl: "https://uob-comsm0166.github.io/2025-group-13",
+    thumb: "/media/projects/dino-escape/1-sm.webp",
+    description: "A retro browser game I built with my university group in plain JavaScript.",
+    linkText: "Play it in your browser",
+  },
+];

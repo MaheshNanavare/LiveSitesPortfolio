@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
-import { Fragment, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import BridgeBackdrop from "@/components/BridgeBackdrop";
 import BrowserFrame from "@/components/BrowserFrame";
 import JobFigures from "@/components/JobFigures";
-import MediaSlot from "@/components/MediaSlot";
+import NameBridge from "@/components/NameBridge";
 import ProjectCaseStudy from "@/components/ProjectCaseStudy";
 import ProjectFolder from "@/components/ProjectFolder";
 import StackChips from "@/components/StackChips";
 import StickyStack from "@/components/StickyStack";
 import { experience } from "@/data/experience";
-import { projects, sideProject } from "@/data/projects";
-import { heroMedia } from "@/data/hero";
+import { projects, sideProjects } from "@/data/projects";
+import { portrait } from "@/data/portrait";
 import { siteUrl } from "@/data/site";
-import { resolveJobScreenshot, resolveMedia, resolveScreenshots } from "@/lib/media";
+import { resolveJobScreenshot, resolveScreenshots } from "@/lib/media";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -25,23 +25,14 @@ const personJsonLd = {
   "@type": "Person",
   name: "Mahesh Nanavare",
   url: siteUrl,
-  image: siteUrl + heroMedia.src,
+  image: siteUrl + portrait.src,
   jobTitle: "Software Developer",
   address: { "@type": "PostalAddress", addressLocality: "Bristol", addressCountry: "GB" },
   alumniOf: { "@type": "CollegeOrUniversity", name: "University of Bristol" },
   sameAs: ["https://github.com/MaheshNanavare"],
 };
 
-const stack = [
-  { group: "Frontend", items: ["TypeScript", "React", "Next.js", "Tailwind CSS"] },
-  { group: "Backend", items: ["Python", "Java", "Spring Boot", "PostgreSQL"] },
-  { group: "Cloud", items: ["AWS Lambda", "API Gateway", "Cloudflare", "Vercel"] },
-  { group: "Testing", items: ["Jest", "JUnit", "Cypress", "Playwright"] },
-];
-
 const delay = (i: number) => ({ "--reveal-i": i }) as CSSProperties;
-
-const headline = "Full-stack developer, from React to AWS";
 
 export default function Home() {
   const work = projects.map((project) => ({
@@ -56,65 +47,27 @@ export default function Home() {
       dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
     />
     <StickyStack>
-      <section data-panel className="panel surface-iron dots-dark w-full">
-        <div className="mx-auto grid max-w-6xl items-end gap-10 px-5 pt-14 pb-16 sm:px-8 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:gap-12 md:pt-20 md:pb-24">
-          <div>
-            <p className="hero-rise mb-5 inline-flex items-center gap-2.5 rounded-full border border-iron-rule px-3.5 py-1 text-sm text-on-iron">
-              <span aria-hidden className="status-dot" />
-              Open to software developer roles
-            </p>
-            <p className="hero-rise text-on-iron-muted">Hi, I&apos;m Mahesh, based in Bristol, UK</p>
-            {/* Each word rises into place, so the words are separate elements.
-                The label keeps it one heading for screen readers. */}
-            <h1
-              aria-label={headline}
-              className="type-display mt-5 text-[clamp(2.75rem,7.2vw,5rem)] text-on-iron"
-            >
-              {headline.split(" ").map((word, i) => (
-                <Fragment key={word}>
-                  {i > 0 && " "}
-                  <span aria-hidden className="hero-word">
-                    <span style={{ "--word": i } as CSSProperties}>{word}</span>
-                  </span>
-                </Fragment>
-              ))}
-            </h1>
-            <p className="hero-rise mt-8 max-w-[52ch] text-lg leading-relaxed text-on-iron-muted">
-              I build React and TypeScript front ends and serverless back ends
-              on AWS, backed by PostgreSQL. I have an MSc in Computer Science
-              from the University of Bristol, and I&apos;ve built and deployed
-              live websites for nonprofits and a football club.
-            </p>
-            <div className="hero-rise mt-10 flex flex-wrap gap-3">
-              <a
-                href="#work"
-                className="rounded-full bg-signal px-6 py-3 font-semibold text-iron hover:bg-on-iron transition-colors"
-              >
-                See my work
-              </a>
-              <a
-                href="#experience"
-                className="rounded-full border border-iron-rule px-6 py-3 font-semibold text-on-iron hover:border-on-iron-muted transition-colors"
-              >
-                Experience
-              </a>
-            </div>
-          </div>
-
-          {/* Same shape as the portrait (960×1259), so none of its crop is lost */}
-          <div className="relative mx-auto aspect-[960/1259] w-full max-w-md md:max-w-none">
-            <div data-tilt="5" className="absolute inset-0">
-              <div aria-hidden data-depth className="hero-block absolute inset-0 rounded-lg bg-signal" />
-              <div className="hero-frame absolute inset-0 overflow-hidden rounded-lg border border-iron-rule">
-                <MediaSlot media={resolveMedia(heroMedia)} />
-              </div>
-            </div>
-          </div>
+      <section data-panel className="panel w-full bg-signal text-iron">
+        <h1 className="pt-10 md:pt-12">
+          <span className="sr-only">Mahesh Nanavare</span>
+          <NameBridge />
+        </h1>
+        <div className="hero-rise mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-10 gap-y-6 px-5 pt-9 pb-12 sm:px-8">
+          <p className="max-w-[34ch] text-xl leading-snug font-medium md:text-2xl">
+            Software developer in Bristol. I build websites, internal tools and
+            a chess game you win by losing.
+          </p>
+          <a
+            href="#work"
+            className="rounded-full bg-iron px-6 py-3 font-semibold text-on-iron hover:bg-on-iron hover:text-iron transition-colors"
+          >
+            See my work
+          </a>
         </div>
       </section>
 
       <span id="experience" className="stack-anchor" />
-      <section data-panel aria-labelledby="experience-heading" className="panel bg-stone dots-light w-full">
+      <section data-panel aria-labelledby="experience-heading" className="panel bg-stone w-full">
         <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 sm:px-8 md:grid-cols-[14rem_minmax(0,1fr)] md:py-20">
           <h2 id="experience-heading" data-reveal className="type-display text-3xl text-ink">
             Experience
@@ -166,37 +119,17 @@ export default function Home() {
                 </div>
               </article>
             ))}
+            <div data-reveal className="border-t-4 border-ink pt-4">
+              <h3 className="type-wide text-xl font-extrabold text-ink">
+                MSc Computer Science, University of Bristol
+              </h3>
+            </div>
           </div>
         </div>
       </section>
 
-      <section data-panel aria-labelledby="stack-heading" className="panel bg-stone-deep dots-light w-full">
-        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 sm:px-8 md:grid-cols-[14rem_minmax(0,1fr)] md:py-20">
-          <h2 id="stack-heading" data-reveal className="type-display text-3xl text-ink">
-            Stack
-          </h2>
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-4">
-            {stack.map(({ group, items }, i) => (
-              <div
-                key={group}
-                data-reveal
-                style={delay(i)}
-                className="border-t-4 border-ink pt-3"
-              >
-                <dt className="font-semibold text-ink">{group}</dt>
-                {items.map((item) => (
-                  <dd key={item} className="mt-1 text-ink-muted">
-                    {item}
-                  </dd>
-                ))}
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
       <span id="work" className="stack-anchor" />
-      <section data-panel aria-labelledby="work-heading" className="panel surface-iron dots-dark w-full">
+      <section data-panel aria-labelledby="work-heading" className="panel surface-iron w-full">
         <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 md:py-28">
           <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] md:items-end md:gap-10">
             <h2
@@ -220,35 +153,40 @@ export default function Home() {
             ))}
           </ul>
 
-          <a
-            href={sideProject.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-reveal
-            className="group mt-16 flex max-w-md items-center gap-4 rounded-xl border border-iron-rule p-3 transition-colors hover:border-on-iron-muted md:ml-auto"
-          >
-            {/* Static export: next/image optimisation is off, a plain img is equivalent. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={sideProject.thumb}
-              alt=""
-              width={640}
-              height={400}
-              loading="lazy"
-              decoding="async"
-              className="aspect-[16/10] w-28 shrink-0 rounded-md object-cover object-top"
-            />
-            <span className="min-w-0">
-              <span className="block text-xs text-on-iron-muted">Just for fun</span>
-              <span className="type-wide block font-extrabold text-on-iron">
-                {sideProject.name}
-              </span>
-              <span className="block text-sm text-on-iron-muted">{sideProject.description}</span>
-              <span className="mt-1 block text-sm font-semibold text-signal group-hover:underline">
-                Play it <span aria-hidden>↗</span>
-              </span>
-            </span>
-          </a>
+          <h3 data-reveal className="type-wide mt-20 text-xl font-extrabold text-on-iron">
+            Games, just for fun
+          </h3>
+          <ul className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+            {sideProjects.map((game, i) => (
+              <li key={game.name} data-reveal style={delay(i)}>
+                <a
+                  href={game.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex h-full items-center gap-4 rounded-xl border border-iron-rule p-3 transition-colors hover:border-on-iron-muted"
+                >
+                  {/* Static export: next/image optimisation is off, a plain img is equivalent. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={game.thumb}
+                    alt=""
+                    width={640}
+                    height={400}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[16/10] w-20 shrink-0 rounded-md object-cover object-top min-[400px]:w-28 sm:w-40"
+                  />
+                  <span className="min-w-0">
+                    <span className="type-wide block font-extrabold text-on-iron">{game.name}</span>
+                    <span className="block text-sm text-on-iron-muted">{game.description}</span>
+                    <span className="mt-1 block text-sm font-semibold text-signal group-hover:underline">
+                      {game.linkText} <span aria-hidden>↗</span>
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

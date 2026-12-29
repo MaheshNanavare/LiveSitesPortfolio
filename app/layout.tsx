@@ -3,7 +3,7 @@ import { Archivo, Martian_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
-import { heroMedia } from "@/data/hero";
+import { portrait } from "@/data/portrait";
 import { siteUrl } from "@/data/site";
 import "./globals.css";
 
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Mahesh Nanavare",
     locale: "en_GB",
-    images: [{ url: heroMedia.src, width: 960, height: 1259, alt: heroMedia.alt }],
+    images: [{ url: portrait.src, width: 960, height: 1259, alt: portrait.alt }],
   },
   twitter: { card: "summary" },
 };

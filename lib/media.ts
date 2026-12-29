@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import type { Job } from "@/data/experience";
-import type { Media } from "@/data/hero";
+import type { Media } from "@/data/portrait";
 import type { Project, Screenshot } from "@/data/projects";
 
 export type ResolvedMedia = Media & { ready: boolean; posterReady: boolean };

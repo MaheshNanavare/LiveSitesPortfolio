@@ -1,4 +1,7 @@
 import CopyEmail from "@/components/CopyEmail";
+import MediaSlot from "@/components/MediaSlot";
+import { portrait } from "@/data/portrait";
+import { resolveMedia } from "@/lib/media";
 
 export default function SiteFooter() {
   const year = new Date().getFullYear();
@@ -6,6 +9,10 @@ export default function SiteFooter() {
   return (
     <footer className="surface-iron w-full border-t border-iron-rule">
       <div className="mx-auto max-w-6xl px-5 pt-16 pb-10 sm:px-8">
+        {/* Same shape as the photo (960×1259), so none of it is cropped */}
+        <div className="mb-8 aspect-[960/1259] w-32 overflow-hidden rounded-lg sm:w-40">
+          <MediaSlot media={resolveMedia(portrait)} />
+        </div>
         <p className="text-on-iron-muted">Open to software developer roles. Say hello.</p>
         <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-4">
           <a

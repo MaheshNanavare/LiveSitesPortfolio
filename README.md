@@ -27,15 +27,14 @@ each screenshot's `page` (shown in the browser frame's address bar) and
 `caption` in the project entry. Missing files show a placeholder naming
 the expected path.
 
-## Hero image
+## Portrait
 
-The homepage hero is `heroMedia` in `data/hero.ts`: a portrait photo at
-`public/media/hero/portrait.webp` (960×1259) with a 640×840
-`portrait-sm.webp` beside it. The hero frame's aspect ratio in
-`app/page.tsx` matches the photo, so a new photo of a different shape
-needs that updated too. Until a file exists at the path, the site
-shows a placeholder naming it. To use a video instead, change `kind`
-and `src`, and keep it short and compressed (videos autoplay on loop).
+The photo in the footer, also used for shared links, is `portrait` in
+`data/portrait.ts`: `public/media/hero/portrait.webp` (960×1259) with a
+640×840 `portrait-sm.webp` beside it. The frame's aspect ratio in
+`components/SiteFooter.tsx` matches the photo, so a new photo of a
+different shape needs that updated too. Until a file exists at the path,
+the site shows a placeholder naming it.
 
 ## Experience
 

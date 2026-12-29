@@ -61,6 +61,11 @@ body {
   color: var(--color-iron);
 }
 
+.bg-signal ::selection {
+  background: var(--color-iron);
+  color: var(--color-signal);
+}
+
 :focus-visible {
   outline: 2px solid var(--color-iron);
   outline-offset: 3px;
@@ -139,44 +144,6 @@ body {
   height: 0;
 }
 
-/* Faint dot grid, after the case-study panels on zalak-patel.com */
-.dots-dark {
-  background-image: radial-gradient(rgb(255 255 255 / 0.055) 1px, transparent 1px);
-  background-size: 18px 18px;
-}
-
-.dots-light {
-  background-image: radial-gradient(rgb(19 35 44 / 0.07) 1px, transparent 1px);
-  background-size: 18px 18px;
-}
-
-/* Dots near the pointer light up. The layer repeats the panel's own grid, so
-   its dots land on the ones already there. A stuck panel is always a
-   stacking context, so z-index -1 puts it above the panel's background and
-   below its content. StickyStack sets data-lit, --mx and --my. */
-@media (hover: hover) and (pointer: fine) {
-  .motion > .dots-dark::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    background-image: radial-gradient(
-      color-mix(in srgb, var(--color-signal) 55%, transparent) 1px,
-      transparent 1px
-    );
-    background-size: 18px 18px;
-    mask-image: radial-gradient(circle 220px at var(--mx, 50%) var(--my, 50%), #000, transparent);
-    opacity: 0;
-    transition: opacity 300ms ease;
-  }
-
-  .motion > .dots-dark[data-lit]::before {
-    opacity: 1;
-  }
-}
-
 /* Tilt with depth. [data-tilt] leans towards the pointer and its
    [data-depth] layers step forwards or back by --depth, so they shift
    against each other. overflow, filter, backdrop-filter, clip-path or
@@ -204,85 +171,51 @@ body {
   }
 
   .motion [data-tilting] [data-depth] {
-    transform: translateZ(var(--depth)) scale(var(--depth-scale, 1));
+    transform: translateZ(var(--depth));
   }
 }
 
-/* The hero. The yellow block sits behind the portrait, down and to the
-   right. Perspective would shrink it out of sight at that depth, so
-   --depth-scale undoes the shrinking: (900 + 40) / 900. */
-.hero-block {
-  --depth: -40px;
-  --depth-scale: 1.0444;
-  translate: 14px 14px;
+/* The hero is the name drawn as a bridge (components/NameBridge). The
+   letters rise from the deck, from both towers in towards the middle, then
+   the cable is strung over them and the text follows. Plain CSS rather than
+   .motion, which only arrives after hydration: the hero would show, hide
+   and then animate. */
+.name-bridge {
+  fill: var(--color-iron);
+  -webkit-tap-highlight-color: transparent;
 }
 
-.status-dot {
-  position: relative;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--color-signal);
+.bridge-cable,
+.bridge-deck {
+  fill: none;
+  stroke: var(--color-iron);
+  stroke-linejoin: round;
 }
 
-/* Room below for descenders and commas, cancelled out by the margin so the
-   lines stay as tight as plain text */
-.hero-word {
-  display: inline-block;
-  padding-block: 0.15em;
-  margin-block: -0.15em;
-  vertical-align: top;
-}
-
-.hero-word > span {
-  display: inline-block;
-}
-
-/* The hero's load sequence: the headline rises word by word, the rest of
-   the text follows, and the portrait wipes in from the bottom before the
-   yellow block slides out from under it. Plain CSS rather than .motion,
-   which only arrives after hydration: the hero would show, hide and then
-   animate. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-word {
-    /* Vertical only, so a word wider than a narrow phone isn't cut off */
-    overflow-y: clip;
+  .bridge-letter {
+    animation: bridge-letter 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  .hero-word > span {
-    animation: hero-word 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: calc(100ms + var(--word) * 60ms);
+  .bridge-cable {
+    stroke-dasharray: 1;
+    animation: bridge-cable 900ms cubic-bezier(0.65, 0, 0.35, 1) 600ms both;
   }
 
   .hero-rise {
-    animation: hero-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) 550ms both;
-  }
-
-  .hero-frame {
-    animation: hero-wipe 900ms cubic-bezier(0.65, 0, 0.35, 1) 200ms both;
-  }
-
-  .hero-frame > * {
-    animation: hero-settle 1300ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
-  }
-
-  .hero-block {
-    animation: hero-block 500ms cubic-bezier(0.16, 1, 0.3, 1) 1100ms both;
-  }
-
-  .status-dot::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: inherit;
-    animation: status-pulse 2s ease-out infinite;
+    animation: hero-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) 1000ms both;
   }
 }
 
-@keyframes hero-word {
+@keyframes bridge-letter {
   from {
-    translate: 0 110%;
+    transform: scaleY(0);
+  }
+}
+
+@keyframes bridge-cable {
+  from {
+    stroke-dashoffset: 1;
   }
 }
 
@@ -293,38 +226,15 @@ body {
   }
 }
 
-@keyframes hero-wipe {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
+/* The hero is the name in full, so the header shows only its mark until the
+   hero has scrolled away. Only with .motion, because StickyStack is what
+   sets data-section to bring it back. */
+.nav-name {
+  transition: opacity 300ms ease;
 }
 
-@keyframes hero-settle {
-  from {
-    scale: 1.12;
-  }
-}
-
-/* Hidden until it moves, or it would show through where the portrait
-   hasn't wiped in yet */
-@keyframes hero-block {
-  from {
-    visibility: hidden;
-    translate: 0 0;
-  }
-}
-
-@keyframes status-pulse {
-  from {
-    opacity: 0.6;
-  }
-  to {
-    opacity: 0;
-    scale: 2.6;
-  }
+html:not([data-section]):has(.motion .name-bridge) .nav-name {
+  opacity: 0;
 }
 
 /* The header follows the page: StickyStack sets --page-progress and
@@ -394,12 +304,6 @@ body {
   max-height: 100%;
   /* On a wide, short screen the drawing is taller than the frame */
   overflow: clip;
-  background-image: radial-gradient(
-    color-mix(in srgb, rgb(255 255 255 / 0.055) calc(var(--scene-tone, 0) * 100%), rgb(19 35 44 / 0.07))
-      1px,
-    transparent 1px
-  );
-  background-size: 18px 18px;
 }
 
 /* The bridge is drawn in the drawing's own 1600-wide units, so --unit is

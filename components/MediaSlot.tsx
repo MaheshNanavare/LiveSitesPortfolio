@@ -30,7 +30,7 @@ export default function MediaSlot({
         className={`h-full w-full object-cover ${className}`}
         src={media.src}
         srcSet={media.srcSet}
-        sizes={media.srcSet ? "(min-width: 48rem) 28rem, 100vw" : undefined}
+        sizes={media.srcSet ? "12rem" : undefined}
         alt={media.alt}
       />
     );

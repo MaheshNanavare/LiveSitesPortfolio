@@ -81,27 +81,29 @@ doesn't serve a static export.
   rather than a set of images, because crossfading stills shows two
   pictures at once mid-scroll. The line colour follows `--scene-tone`.
   Each scene's `.scene-wash` fades the bridge behind its heading.
-- **Pointer effects** (in `StickyStack`, mouse only, off without
-  `.motion`) — the `.dots-dark` panel under the pointer gets `--mx`,
-  `--my` and `data-lit`, which light up its dots nearby in yellow.
-  `data-tilt="<max degrees>"` elements (the hero portrait and the folder
-  cards) lean towards the pointer, and the `data-depth` layers inside
-  them step to their own `--depth` in px, so they shift against each
-  other: the yellow block at -40 behind the portrait, and in a folder the
-  back sheets at 20, the front sheet at 45 and the label at 60. The
-  tilting element's parent is its hover area. Wrappers between the two
-  need `data-tilt-layers`. `overflow`, `filter`, `backdrop-filter`,
+- **Tilt** (in `StickyStack`, mouse only, off without `.motion`) —
+  `data-tilt="<max degrees>"` elements (the folder cards) lean towards the
+  pointer, and the `data-depth` layers inside them step to their own
+  `--depth` in px, so they shift against each other: the back sheets at
+  20, the front sheet at 45 and the label at 60. The tilting element's
+  parent is its hover area. Wrappers between the two need
+  `data-tilt-layers`. `overflow`, `filter`, `backdrop-filter`,
   `clip-path` or `opacity` on any of these wrappers flattens the layers,
   so don't combine them with `data-reveal`.
 - **Header state** — `StickyStack` sets `--page-progress` (0 to 1) and
   `data-section` (the id of the last `.stack-anchor` passed, absent above
   the first) on `<html>`. `app/globals.css` draws the header's progress
   line and marks the nav link with the matching `data-nav` from them.
-- **Hero load sequence** — CSS animations in `app/globals.css`
-  (`.hero-word`, `.hero-rise`, `.hero-frame`, `.hero-block`), gated on
-  `prefers-reduced-motion` rather than `.motion`, so they run from the
-  first paint instead of after hydration. The headline is split into
-  words on the server, with the full text in the heading's `aria-label`.
+- **Hero** — `components/NameBridge.tsx` draws the name as a suspension
+  bridge: letter tops follow the cable, and the pointer presses it down.
+  The letters are drawn in code, not set in a font, so stretching keeps
+  their strokes even; only the letters in the name are there. Wide screens
+  get one bridge, phones one per name. The server renders the finished
+  bridge, and the load animation is CSS in `app/globals.css`, gated on
+  `prefers-reduced-motion` rather than `.motion`, so it runs from the first
+  paint. The header hides its own copy of the name until the hero has gone
+  (`.nav-name`). Keep the hero to one sentence: it shouldn't repeat what
+  the sections below say.
 - **Logo** — the bridge-shaped M in `components/SiteNav.tsx`, repeated in
   `app/icon.svg` (the favicon). Change both together.
 - **`data/experience.ts`** — jobs, newest first. Each `Job` has a
@@ -116,17 +118,17 @@ doesn't serve a static export.
   `app/experience/[slug]/page.tsx` (pre-rendered with
   `generateStaticParams`). `components/StackChips.tsx` and
   `components/JobFigures.tsx` are shared by both.
-  `data/projects.ts` also exports `sideProject`, the small "just for
-  fun" game card under the project folders.
-- **`data/hero.ts`** — the homepage hero media (the portrait photo).
-  `lib/media.ts` checks
-  at build time whether a media `src` exists under `public/`; missing
-  files render as a labelled placeholder
-  (`components/MediaSlot.tsx`), so adding the file is enough.
+  `data/projects.ts` also exports `sideProjects`, the small game cards
+  under the project folders.
+- **`data/portrait.ts`** — the portrait photo, shown in the footer and
+  used for shared links. `lib/media.ts` checks at build time whether a
+  media `src` exists under `public/`; missing files render as a labelled
+  placeholder (`components/MediaSlot.tsx`), so adding the file is enough.
 - **Server/client split** — `lib/posts.ts` and `lib/media.ts` use
   `fs`, so they only run in server components at build time.
   The `"use client"` files are `StickyStack` (which receives
-  server-rendered panels as `children`), `CompareTabs`, `CountUp` and
+  server-rendered panels as `children`), `CompareTabs`, `CountUp`,
+  `NameBridge` and
   `CopyEmail` (the footer button). Don't import `fs`-backed
   modules into client components.
 - **Search** — `data/site.ts` holds the public address.

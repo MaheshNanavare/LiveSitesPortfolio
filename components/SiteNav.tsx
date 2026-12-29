@@ -18,7 +18,7 @@ export default function SiteNav() {
           className="type-wide flex items-center gap-1.5 text-[15px] font-extrabold tracking-tight whitespace-nowrap text-on-iron hover:text-signal transition-colors min-[400px]:text-base sm:gap-2.5 sm:text-lg"
         >
           <LogoMark />
-          Mahesh Nanavare
+          <span className="nav-name">Mahesh Nanavare</span>
         </Link>
         <nav className="flex items-center gap-3 text-sm whitespace-nowrap text-on-iron-muted min-[360px]:gap-4 min-[400px]:gap-5 sm:gap-7">
           {links.map((link) => (

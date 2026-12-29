@@ -18,10 +18,9 @@ const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const ease = (t: number) => t * t * (3 - 2 * t);
 const round = (n: number) => Math.round(n * 1000) / 1000;
 
-// The dot glow and the tilt (see StickyStack below). Returns a clean-up.
+// The tilt (see StickyStack below). Returns a clean-up.
 function startPointerEffects(root: HTMLElement) {
   const tilts = Array.from(root.querySelectorAll<HTMLElement>("[data-tilt]"));
-  let lit: HTMLElement | null = null;
   let tilting: HTMLElement | null = null;
   let pointer: PointerEvent | null = null;
   let raf = 0;
@@ -29,22 +28,13 @@ function startPointerEffects(root: HTMLElement) {
   const update = () => {
     raf = 0;
     const target = pointer?.target instanceof Element ? pointer.target : null;
-    const panel = target?.closest<HTMLElement>("[data-panel].dots-dark") ?? null;
     const tilt = (target && tilts.find((el) => el.parentElement?.contains(target))) ?? null;
-    const panelRect = panel?.getBoundingClientRect();
     const area = tilt?.parentElement?.getBoundingClientRect();
 
-    if (lit !== panel) lit?.removeAttribute("data-lit");
     if (tilting !== tilt) tilting?.removeAttribute("data-tilting");
-    lit = panel;
     tilting = tilt;
     if (!pointer) return;
 
-    if (panel && panelRect) {
-      panel.style.setProperty("--mx", `${Math.round(pointer.clientX - panelRect.left)}px`);
-      panel.style.setProperty("--my", `${Math.round(pointer.clientY - panelRect.top)}px`);
-      panel.setAttribute("data-lit", "");
-    }
     if (tilt && area) {
       const max = Number(tilt.dataset.tilt);
       // -1 to 1 from one edge of the element to the other. Its size comes from
@@ -70,7 +60,6 @@ function startPointerEffects(root: HTMLElement) {
     cancelAnimationFrame(raf);
     root.removeEventListener("pointermove", onPointer);
     root.removeEventListener("pointerleave", onPointer);
-    lit?.removeAttribute("data-lit");
     tilting?.removeAttribute("data-tilting");
   };
 }
@@ -93,11 +82,9 @@ function startPointerEffects(root: HTMLElement) {
 // (the id of the last .stack-anchor to pass under the header), which style
 // the header.
 //
-// With a mouse, the dotted dark panel under the pointer gets --mx/--my and
-// data-lit, which light up its dots nearby. Elements marked data-tilt get
-// --tx/--ty and data-tilting, which lean them up to that many degrees. The
-// parent of a data-tilt element is its hover area, because the parent stays
-// still while the element moves.
+// With a mouse, elements marked data-tilt get --tx/--ty and data-tilting,
+// which lean them up to that many degrees. The parent of a data-tilt element
+// is its hover area, because the parent stays still while the element moves.
 //
 // Without JS, or with reduced motion, everything scrolls normally.
 // Anchor targets should be zero-height siblings between panels (see

@@ -63,7 +63,7 @@ export default function ProjectCaseStudy({
       data-scene={Math.round(shade * 1000) / 1000}
       aria-labelledby={headingId}
       style={{ "--own-tone": shade } as CSSProperties}
-      className={`scene scene-own relative w-full ${dark ? "surface-iron dots-dark" : "dots-light"}`}
+      className={`scene scene-own relative w-full ${dark ? "surface-iron" : ""}`}
     >
       <div aria-hidden className="scene-wash" />
       <div className="relative mx-auto max-w-6xl px-5 py-16 sm:px-8 md:py-24">

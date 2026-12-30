@@ -15,7 +15,7 @@ const ANCHOR = { x: 24, y: 452 };
 // Hangers shorter than this would only be a dot where the chain meets the deck.
 const MIN_HANGER = 8;
 
-// When a line is drawn, as a share of the way through the case studies:
+// When a line is drawn, as a share of the way down the sections:
 // it starts at `from` and takes `len`. See .bridge-line in globals.css.
 const draw = (from: number, len: number) =>
   ({ "--from": from.toFixed(3), "--len": len.toFixed(3) }) as CSSProperties;
@@ -106,22 +106,16 @@ function Side({ mirrored = false }: { mirrored?: boolean }) {
   );
 }
 
-// The fixed background behind the case studies: a line drawing in a frame
-// that sticks to the viewport while the case studies scroll over it. The
-// gorge is there from the start and the bridge is drawn across it as the
-// panel's --scene (set by StickyStack) moves from the first case study to
-// the last, so scrolling through the projects builds the bridge. Every line
-// follows that one number, so there are no steps between stages.
-export default function BridgeBackdrop({ scenes }: { scenes: number }) {
-  // --scene reaches scenes - 1 at the last case study. With only one there's
-  // nothing to scroll through, so the bridge is shown built.
-  const build = scenes > 1 ? `calc(var(--scene, 0) / ${scenes - 1})` : "1";
-  const style = { "--build": build } as CSSProperties;
-
+// The fixed background under the homepage sections: a line drawing in a
+// frame that sticks to the viewport while the sections scroll over it. The
+// gorge is there from the start, and the bridge is drawn across it as
+// --build (set by ScrollEffects) goes from 0 to 1, so scrolling down the page
+// builds it. Every line follows that one number, so there are no steps.
+export default function BridgeBackdrop() {
   return (
-    <div aria-hidden className="bridge-backdrop">
+    <div aria-hidden data-build className="bridge-backdrop">
       <div className="bridge-backdrop-frame">
-        <svg viewBox={`0 0 ${WIDTH} 760`} style={style} className="bridge-drawing">
+        <svg viewBox={`0 0 ${WIDTH} 760`} className="bridge-drawing">
           <g className="bridge-ground">
             <path d="M0 536l90-6 100 10 90 8h112l12 42-6 38 32 44-6 34 46 32 50 12" />
             <path d="M1600 548l-100-8-90 26-48 44-22 40h-134l-18 40 8 26-46 26-54 8" />

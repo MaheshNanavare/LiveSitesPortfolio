@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BrowserFrame from "@/components/BrowserFrame";
 import JobFigures from "@/components/JobFigures";
+import PointGroups from "@/components/PointGroups";
 import StackChips from "@/components/StackChips";
 import { experience } from "@/data/experience";
-import { resolveJobScreenshot } from "@/lib/media";
+import { resolveJobScreenshots } from "@/lib/media";
 
 function getJob(slug: string) {
   return experience.find((job) => job.slug === slug) ?? notFound();
@@ -61,8 +62,12 @@ export default async function JobPage({
         <StackChips items={job.stack} />
       </div>
 
-      <div className="mt-12">
-        <BrowserFrame shot={resolveJobScreenshot(job)} tone="light" />
+      <div className="mt-12 grid gap-6 md:grid-cols-2">
+        {resolveJobScreenshots(job).map((shot, i) => (
+          <div key={shot.src} className={i === 0 ? "md:col-span-2" : ""}>
+            <BrowserFrame shot={shot} />
+          </div>
+        ))}
       </div>
 
       <div className="mt-12">
@@ -70,21 +75,7 @@ export default async function JobPage({
       </div>
 
       <h2 className="type-display mt-16 text-3xl text-ink">What I&apos;ve done</h2>
-      <div className="mt-8 grid gap-x-10 gap-y-8 lg:grid-cols-2">
-        {job.groups.map((group) => (
-          <div key={group.label}>
-            <h3 className="type-wide font-extrabold text-ink">{group.label}</h3>
-            <ul className="mt-3 grid gap-3">
-              {group.points.map((point) => (
-                <li key={point} className="flex max-w-[70ch] gap-4 text-ink">
-                  <span aria-hidden className="mt-2.5 size-2 shrink-0 bg-signal" />
-                  {point}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      <PointGroups groups={job.groups} />
 
       <div className="mt-16 flex flex-wrap items-center gap-x-6 gap-y-4">
         <a

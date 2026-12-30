@@ -8,7 +8,7 @@ const links = [
 ];
 
 // The highlighted link and the progress line are styled in globals.css from
-// what StickyStack sets on <html>, so this needs no client code.
+// what ScrollEffects sets on <html>, so this needs no client code.
 export default function SiteNav() {
   return (
     <header className="surface-iron sticky top-0 z-50 w-full border-b border-iron-rule">

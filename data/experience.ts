@@ -1,8 +1,11 @@
 import type { Screenshot } from "@/data/projects";
 
+export type Figure = { value: number; suffix?: string; label: string };
+
 export type Job = {
-  // The job's own page is /experience/<slug>. Its screenshot lives at
-  // public/media/experience/<slug>/1.webp, with a 1-sm.webp beside it.
+  // The job's own page is /experience/<slug>. Its screenshots live at
+  // public/media/experience/<slug>/<1|2|3>.webp, with a 640px-wide
+  // <n>-sm.webp beside each for the folder on the homepage.
   slug: string;
   role: string;
   company: string;
@@ -13,10 +16,11 @@ export type Job = {
   summary: string;
   // One sentence on what I do there.
   intro: string;
-  screenshot: Screenshot;
+  // The company's public site. The first is the front sheet of the folder.
+  screenshots: [Screenshot, Screenshot, Screenshot];
   stack: string[];
   // Shown large, counting up when they scroll into view.
-  figures: { value: number; suffix?: string; label: string }[];
+  figures: Figure[];
   // The detail, shown only on the job's own page.
   groups: { label: string; points: string[] }[];
 };
@@ -35,7 +39,11 @@ export const experience: Job[] = [
       "An early-stage startup: a marketplace where event organisers find independent London venues, plus a dashboard where venues manage bookings and payments.",
     intro:
       "I'm rebuilding the venue dashboard in React, I build internal tools in Python, and I run the testing before each release.",
-    screenshot: { page: "/", caption: "Occasia's public site" },
+    screenshots: [
+      { page: "/", caption: "Occasia's public site" },
+      { page: "/search", caption: "Searching for a venue" },
+      { page: "/venues-info", caption: "For venue owners" },
+    ],
     stack: [
       "React",
       "JavaScript",
@@ -51,7 +59,6 @@ export const experience: Job[] = [
     figures: [
       { value: 95, label: "steps in the release test guide I wrote" },
       { value: 90, label: "findings from my audit of the live product" },
-      { value: 13, label: "priorities in the plan I gave the founders" },
       { value: 140, suffix: "+", label: "GitHub issues organised into 11 milestones" },
     ],
     groups: [
@@ -65,14 +72,14 @@ export const experience: Job[] = [
         label: "Internal tools",
         points: [
           "Built an internal analytics dashboard from a sample of the product database, using Python, PostgreSQL, React and Docker, to show booking activity and venue engagement.",
-          "Built an internal venue recommender on OpenStreetMap data for shortlisting London venues against an organiser's brief, a task previously done by hand.",
+          "Built Venue Scout, an internal tool on OpenStreetMap data that turns an organiser's enquiry into a shortlist of London venues and a draft reply, a task previously done by hand. It has its own page under Projects.",
         ],
       },
       {
         label: "Testing and quality",
         points: [
           "Created the manual regression process for releases: a 95-step test guide, linked test cases, and bug and run logs covering booking, pricing and email flows.",
-          "Audited the live product as both organiser and venue, recording 90 findings and turning them into a 13-item priority plan for the founders.",
+          "Audited the live product as both organiser and venue, recording 90 findings and turning them into a priority plan for the founders.",
           "Traced 16 reported booking and pricing bugs to 6 root causes.",
         ],
       },

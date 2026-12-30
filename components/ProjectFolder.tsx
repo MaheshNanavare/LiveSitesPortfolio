@@ -1,29 +1,35 @@
 import type { CSSProperties } from "react";
-import type { Project } from "@/data/projects";
+import Link from "next/link";
 import type { ResolvedScreenshot } from "@/lib/media";
 
 const depth = (px: number) => ({ "--depth": `${px}px` }) as CSSProperties;
 
 // A folder holding three screenshots that fan out on hover, while the whole
 // folder tilts towards the pointer with its layers at different depths (see
-// data-tilt in globals.css). Links down to the project's own section on the
-// page.
+// data-tilt in globals.css). Links to the page of a project or a job. The
+// third sheet is the front one. `index` numbers it and makes the name a
+// heading, for a list of folders.
 export default function ProjectFolder({
-  project,
+  href,
+  name,
+  note,
   shots,
   index,
 }: {
-  project: Project;
+  href: string;
+  name: string;
+  note: string;
   shots: ResolvedScreenshot[];
-  index: number;
+  index?: number;
 }) {
   const [left, right, front] = shots;
+  const Name = index === undefined ? "p" : "h3";
 
   return (
-    <a
-      href={`#project-${project.slug}`}
+    <Link
+      href={href}
       className="group block rounded-2xl"
-      aria-label={`${project.name}, ${project.role}. See three pages from the live site.`}
+      aria-label={`${name}, ${note}. Read more and see screenshots.`}
     >
       <div
         data-tilt="8"
@@ -54,19 +60,21 @@ export default function ProjectFolder({
           style={depth(60)}
           className="absolute inset-x-0 bottom-0 z-20 flex h-[44%] flex-col justify-end rounded-2xl border border-white/10 bg-iron/60 p-4 backdrop-blur-md sm:p-5"
         >
-          <span className="text-xs text-on-iron-muted tabular-nums">
-            {String(index + 1).padStart(2, "0")}
-          </span>
-          <h3 className="type-wide mt-1 text-lg leading-tight font-extrabold text-on-iron">
-            {project.name}
-          </h3>
+          {index !== undefined && (
+            <span className="text-xs text-on-iron-muted tabular-nums">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+          )}
+          <Name className="type-wide mt-1 text-lg leading-tight font-extrabold text-on-iron">
+            {name}
+          </Name>
           <p className="mt-0.5 flex items-center gap-2 text-sm text-on-iron-muted">
             <span className="size-1.5 bg-signal" />
-            {project.role}
+            {note}
           </p>
         </div>
       </div>
-    </a>
+    </Link>
   );
 }
 

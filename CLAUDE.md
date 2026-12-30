@@ -38,60 +38,42 @@ doesn't serve a static export.
   sufficient to publish a post; no registration needed elsewhere (see
   README "Adding a blog post" for the frontmatter shape).
 - **`data/projects.ts`** — hand-maintained array of portfolio
-  projects. Each one renders twice on the homepage: as a folder card
-  (`components/ProjectFolder.tsx`) that links to `#project-<slug>`,
-  and as its own case study (`components/ProjectCaseStudy.tsx`) with
-  three screenshots in `BrowserFrame`s.
+  projects. Each one is a folder card on the homepage
+  (`components/ProjectFolder.tsx`) that links to its own page,
+  `app/projects/[slug]/page.tsx` (pre-rendered with
+  `generateStaticParams`), with the description and three screenshots in
+  `BrowserFrame`s. Where there are images of the old site, buttons switch
+  every screenshot between before, concept and live
+  (`components/CompareTabs.tsx`).
   `lib/media.ts#resolveScreenshots` maps a project to
   `public/media/projects/<slug>/<n>.webp` and `<n>-sm.webp`. Only list
-  projects that are actually deployed and live; entries with
+  projects that are actually deployed and live, or in use (an internal
+  tool has no `liveUrl`; Venue Scout's privacy rules are in a comment
+  beside its entry). A project can add a `stack`, `figures` and `groups`,
+  shown on its page like a job's; entries with
   `placeholder: true` are stand-ins to be replaced, not real content.
-- **Homepage panels** (`app/page.tsx`) are direct children of
-  `components/StickyStack.tsx` marked `data-panel` with class `panel`,
-  so each needs its own full-width opaque background. On the client,
-  StickyStack makes each panel sticky, and as the next one slides over
-  it the panel shrinks, dims and rounds its corners. A panel taller
-  than the viewport sticks only once its bottom reaches the bottom of
-  the screen. Elements marked `data-reveal` (`"fan-left"`/`"fan-right"`
-  variants, stagger via the `--reveal-i` style) animate in on scroll.
-  The CSS is gated on the `.motion` class, so without JS or with
-  reduced motion the page scrolls normally. Anchor targets
-  (`#experience`, `#work`) are zero-height `.stack-anchor` spans between panels,
-  because a stuck panel's own position isn't its page position. Don't
-  put ids on the panels for linking.
-- **Case studies** are not panels. They're scenes (`data-scene`, a shade
-  from 0 for the lightest ground to 1 for the darkest, spread evenly so
-  the case studies darken step by step; the in-between greys use
-  full-strength text, as the muted colours lack contrast there) inside
-  one `.scene-panel` panel, and only their
-  content scrolls while the background stays put. StickyStack sets
-  `--scene` (which scene is at mid-screen, continuous) and
-  `--scene-tone` (the ground, blending between light and dark at each
-  boundary) on that panel, and `app/globals.css` paints the shared
-  ground from them. Without `.motion`, each scene falls back to its
-  own background. The `#project-<slug>` ids sit on the scenes
-  themselves. That works for links from above (the folder cards),
-  because a tall panel only sticks once its end is on screen.
-- **Bridge backdrop** — `components/BridgeBackdrop.tsx` is the fixed
-  background of the case studies: an inline SVG line drawing of the
-  Clifton Suspension Bridge. The gorge is always there, and every other
-  line draws itself (stroke offset) over its own `--from`/`--len` share
-  of `--build`, which is `--scene` scaled to 0 to 1, so the bridge goes
-  up continuously from the first case study to the last. One drawing
-  rather than a set of images, because crossfading stills shows two
-  pictures at once mid-scroll. The line colour follows `--scene-tone`.
-  Each scene's `.scene-wash` fades the bridge behind its heading.
-- **Tilt** (in `StickyStack`, mouse only, off without `.motion`) —
+- **Homepage scrolling** (`app/page.tsx`) — the hero, then one
+  `.bridge-ground-panel` holding every other section. The sections have no
+  background of their own: they scroll normally over the bridge, which is
+  the only scroll animation. `components/ScrollEffects.tsx` wraps the page
+  and adds the `.motion` class once it runs, so not without JS or with
+  reduced motion.
+- **Bridge backdrop** — `components/BridgeBackdrop.tsx` is an inline SVG
+  line drawing of the Clifton Suspension Bridge that stays fixed behind
+  those sections. The gorge is always there, and every other line draws
+  itself (stroke offset) over its own `--from`/`--len` share of `--build`,
+  which `ScrollEffects` runs from 0 to 1 down the panel. Without it the
+  bridge is shown finished. Keep it faint: text sits on top.
+- **Tilt** (in `ScrollEffects`, mouse only, off without `.motion`) —
   `data-tilt="<max degrees>"` elements (the folder cards) lean towards the
   pointer, and the `data-depth` layers inside them step to their own
   `--depth` in px, so they shift against each other: the back sheets at
   20, the front sheet at 45 and the label at 60. The tilting element's
   parent is its hover area. Wrappers between the two need
   `data-tilt-layers`. `overflow`, `filter`, `backdrop-filter`,
-  `clip-path` or `opacity` on any of these wrappers flattens the layers,
-  so don't combine them with `data-reveal`.
-- **Header state** — `StickyStack` sets `--page-progress` (0 to 1) and
-  `data-section` (the id of the last `.stack-anchor` passed, absent above
+  `clip-path` or `opacity` on any of these wrappers flattens the layers.
+- **Header state** — `ScrollEffects` sets `--page-progress` (0 to 1) and
+  `data-section` (the id of the last `<section id>` passed, absent above
   the first) on `<html>`. `app/globals.css` draws the header's progress
   line and marks the nav link with the matching `data-nav` from them.
 - **Hero** — `components/NameBridge.tsx` draws the name as a suspension
@@ -104,31 +86,38 @@ doesn't serve a static export.
   paint. The header hides its own copy of the name until the hero has gone
   (`.nav-name`). Keep the hero to one sentence: it shouldn't repeat what
   the sections below say.
+- **Footer** — `components/SiteFooter.tsx` is the other end of the hero's
+  bridge: a yellow cable dips over the words and rises to the portrait,
+  which stands on a full-width deck line. The photo's edges are masked, so
+  it needs a backdrop close to `--color-iron`.
 - **Logo** — the bridge-shaped M in `components/SiteNav.tsx`, repeated in
   `app/icon.svg` (the favicon). Change both together.
 - **`data/experience.ts`** — jobs, newest first. Each `Job` has a
   `slug`, a `summary` of the company, an `intro` (one sentence on the
   role), a `stack`, `figures` (big numbers that count up on scroll,
   `components/CountUp.tsx`), `groups` of points under short labels and
-  a `screenshot` of the company's public site, which
-  `lib/media.ts#resolveJobScreenshot` maps to
-  `public/media/experience/<slug>/1.webp` and `1-sm.webp`. The homepage
-  Experience section stays short: summary, intro, stack, screenshot and
-  figures. The groups are only on the job's own page,
+  three `screenshots` of the company's public site, which
+  `lib/media.ts#resolveJobScreenshots` maps to
+  `public/media/experience/<slug>/<n>.webp` and `<n>-sm.webp`. The homepage
+  Experience section stays short: summary, intro, stack, figures and a
+  `ProjectFolder` of the screenshots, which is the link to the job's page. The groups are only on the job's own page,
   `app/experience/[slug]/page.tsx` (pre-rendered with
-  `generateStaticParams`). `components/StackChips.tsx` and
-  `components/JobFigures.tsx` are shared by both.
+  `generateStaticParams`). `components/StackChips.tsx`,
+  `components/JobFigures.tsx` and `components/PointGroups.tsx` are shared
+  with the project pages.
   `data/projects.ts` also exports `sideProjects`, the small game cards
-  under the project folders.
+  under the project folders. Rex Sapiens, the unreleased Android game above
+  them, has its own page, `app/projects/rex-sapiens/page.tsx`: no store or
+  repository link until it's released, and facts only from the owner.
 - **`data/portrait.ts`** — the portrait photo, shown in the footer and
   used for shared links. `lib/media.ts` checks at build time whether a
   media `src` exists under `public/`; missing files render as a labelled
   placeholder (`components/MediaSlot.tsx`), so adding the file is enough.
 - **Server/client split** — `lib/posts.ts` and `lib/media.ts` use
   `fs`, so they only run in server components at build time.
-  The `"use client"` files are `StickyStack` (which receives
-  server-rendered panels as `children`), `CompareTabs`, `CountUp`,
-  `NameBridge` and
+  The `"use client"` files are `ScrollEffects` (which receives
+  the server-rendered page as `children`), `CompareTabs`, `CountUp`,
+  `NameBridge`, `YouTubeVideo` (loads YouTube only on play) and
   `CopyEmail` (the footer button). Don't import `fs`-backed
   modules into client components.
 - **Search** — `data/site.ts` holds the public address.

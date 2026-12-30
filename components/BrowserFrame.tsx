@@ -1,23 +1,16 @@
 import { CompareImages, type Version } from "@/components/CompareTabs";
 import type { ResolvedScreenshot } from "@/lib/media";
 
-// A screenshot in a minimal browser window. `fill` lets the image stretch
-// to the height of its grid cell instead of keeping a 16:10 box. When the
-// shot has a before image of the old site, it holds every version and shows
-// the one picked by the project's buttons (see ProjectCaseStudy).
+// A screenshot in a minimal browser window. When the shot has a before image
+// of the old site, it holds every version and shows the one picked by the
+// project's buttons (see app/projects/[slug]/page.tsx).
 export default function BrowserFrame({
   shot,
-  tone,
-  fill = false,
   beforeLabel = "old site",
 }: {
   shot: ResolvedScreenshot;
-  tone: "light" | "dark";
-  fill?: boolean;
   beforeLabel?: string;
 }) {
-  const dark = tone === "dark";
-
   const versions: Version[] | null =
     shot.ready && shot.before
       ? [
@@ -39,14 +32,10 @@ export default function BrowserFrame({
 
   return (
     <figure
-      className={`flex h-full flex-col overflow-hidden rounded-xl border shadow-[0_30px_60px_-30px_rgb(4_10_13/0.55)] ${
-        dark ? "border-iron-rule bg-iron-raised" : "border-rule bg-stone"
-      }`}
+      className="flex h-full flex-col overflow-hidden rounded-xl border border-rule bg-stone shadow-[0_30px_60px_-30px_rgb(4_10_13/0.55)]"
     >
       <div
-        className={`flex items-center gap-3 border-b px-3 py-2 ${
-          dark ? "border-iron-rule text-on-iron-muted" : "border-rule text-ink-muted"
-        }`}
+        className="flex items-center gap-3 border-b border-rule px-3 py-2 text-ink-muted"
       >
         <span aria-hidden className="flex gap-1.5">
           <span className="size-2.5 rounded-full bg-current opacity-35" />
@@ -54,16 +43,14 @@ export default function BrowserFrame({
           <span className="size-2.5 rounded-full bg-current opacity-35" />
         </span>
         <span
-          className={`min-w-0 truncate rounded-full px-3 py-0.5 text-xs ${
-            dark ? "bg-iron" : "bg-stone-deep"
-          }`}
+          className="min-w-0 truncate rounded-full bg-stone-deep px-3 py-0.5 text-xs"
         >
           {shot.url}
         </span>
       </div>
 
       <div
-        className={`relative aspect-[16/10] overflow-hidden ${fill ? "md:aspect-auto md:flex-1" : ""}`}
+        className="relative aspect-[16/10] overflow-hidden"
       >
         {versions ? (
           <CompareImages versions={versions} />

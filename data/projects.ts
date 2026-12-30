@@ -1,3 +1,5 @@
+import type { Figure } from "@/data/experience";
+
 export type Screenshot = {
   // Path on the live site, shown in the browser frame's address bar.
   page: string;
@@ -14,19 +16,98 @@ export type Project = {
   slug: string;
   name: string;
   role: string;
-  liveUrl: string;
+  // Left out for an internal tool, which has no public address.
+  liveUrl?: string;
   repoUrl?: string;
   description: string;
+  // More detail, shown only on the project's own page.
+  stack?: string[];
+  figures?: Figure[];
+  groups?: { label: string; points: string[] }[];
+  // Small print under the screenshots, such as a map credit.
+  credit?: string;
   screenshots: [Screenshot, Screenshot, Screenshot];
   // What the old site was, used in the compare hint and Before alt text.
   before?: string;
   placeholder?: boolean;
 };
 
-// Only list projects that are actually deployed and live.
+// Only list projects that are actually deployed and live, or in use.
 // Add a new entry here once a project is live — remove the
 // placeholders as real ones replace them.
 export const projects: Project[] = [
+  {
+    // Rules from the owner's brief: don't name the founder, organisers or
+    // clients; no real enquiries, emails, notes or contact statuses in
+    // screenshots (the search shown is invented); don't claim time saved or
+    // business results; credit OpenStreetMap wherever a map shows.
+    slug: "venue-scout",
+    name: "Venue Scout",
+    role: "Internal tool for Occasia",
+    description:
+      "An internal web tool that helps the founder of Occasia, a London venue booking platform, turn an event organiser's enquiry into a shortlist of venues and a draft reply. Before it, that meant reading each email, searching for suitable places, checking details, writing a reply and remembering who had been contacted.",
+    screenshots: [
+      { page: "/", caption: "Venues ranked for a sample enquiry" },
+      { page: "/", caption: "Reading the enquiry" },
+      { page: "/planner", caption: "Planning a visit" },
+    ],
+    credit:
+      "Sample enquiry. Map data © OpenStreetMap contributors. Food hygiene ratings: Food Standards Agency.",
+    stack: [
+      "Python",
+      "FastAPI",
+      "SQLite",
+      "Jinja",
+      "JavaScript",
+      "Leaflet",
+      "pytest",
+      "Playwright",
+    ],
+    figures: [
+      { value: 23400, label: "venues, roughly, across all 32 boroughs and the City of London" },
+      { value: 14000, label: "or so linked to official food hygiene ratings" },
+      { value: 3750, label: "or so with details read from their own websites" },
+      { value: 2300, suffix: "+", label: "automated tests" },
+    ],
+    groups: [
+      {
+        label: "Find venues",
+        points: [
+          "Paste an enquiry, and the tool reads the event type, guests, date, area, budget and needs.",
+          "It ranks matching venues, shows how each score is worked out and drafts the reply. It never sends email itself.",
+        ],
+      },
+      {
+        label: "Keep track",
+        points: [
+          "Open enquiries stay saved with their picks, reply deadlines and the venues asked.",
+          "Every venue is on a map and in one table, with notes, follow-ups due and the facts a person has checked.",
+        ],
+      },
+      {
+        label: "Plan a visit",
+        points: [
+          "Draws a walking route past nearby venues that uses their opening hours and starts and ends at a station.",
+        ],
+      },
+      {
+        label: "Results you can trust",
+        points: [
+          "Reading and ranking use clear rules, not an AI model, so every result can be explained.",
+          "Facts from websites are marked unverified until a person checks them.",
+          "I tested the ranking against real shortlists the founder had made by hand.",
+        ],
+      },
+      {
+        label: "How it runs",
+        points: [
+          "On the founder's own Windows PC, with one-click start, daily backups and no paid services or API keys.",
+          "New venue data can be installed without losing the founder's own work.",
+          "Data comes from OpenStreetMap, postcodes.io, the Food Standards Agency and a polite website crawler that follows robots.txt.",
+        ],
+      },
+    ],
+  },
   {
     slug: "baguley-athletic",
     name: "Baguley Athletic FC",
@@ -86,7 +167,8 @@ export const projects: Project[] = [
   },
 ];
 
-// Small cards under the project folders, not case studies.
+// Small cards under the project folders, without pages of their own. The
+// unreleased game above them has one, app/projects/rex-sapiens/page.tsx.
 export const sideProjects = [
   {
     name: "PseudoChess",

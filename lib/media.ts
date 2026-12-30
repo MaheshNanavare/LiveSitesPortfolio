@@ -32,37 +32,36 @@ export function resolveMedia(media: Media): ResolvedMedia {
   };
 }
 
-export function resolveScreenshots(project: Project): ResolvedScreenshot[] {
-  const origin = new URL(project.liveUrl).host;
-
-  return project.screenshots.map((shot, i) => {
-    const src = `/media/projects/${project.slug}/${i + 1}.webp`;
-    const thumb = `/media/projects/${project.slug}/${i + 1}-sm.webp`;
-    const before = `/media/projects/${project.slug}/${i + 1}-before.webp`;
-    const concept = `/media/projects/${project.slug}/${i + 1}-concept.webp`;
-    return {
-      ...shot,
-      src,
-      thumb: existsInPublic(thumb) ? thumb : src,
-      url: origin + shot.page,
-      ready: existsInPublic(src),
-      before: existsInPublic(before) ? before : null,
-      concept: existsInPublic(concept) ? concept : null,
-    };
-  });
-}
-
-export function resolveJobScreenshot(job: Job): ResolvedScreenshot {
-  const src = `/media/experience/${job.slug}/1.webp`;
-  const thumb = `/media/experience/${job.slug}/1-sm.webp`;
-
+function resolveShot(shot: Screenshot, base: string, url: string): ResolvedScreenshot {
+  const src = `${base}.webp`;
+  const thumb = `${base}-sm.webp`;
+  const before = `${base}-before.webp`;
+  const concept = `${base}-concept.webp`;
   return {
-    ...job.screenshot,
+    ...shot,
     src,
     thumb: existsInPublic(thumb) ? thumb : src,
-    url: new URL(job.companyUrl).host + job.screenshot.page,
+    url,
     ready: existsInPublic(src),
-    before: null,
-    concept: null,
+    before: existsInPublic(before) ? before : null,
+    concept: existsInPublic(concept) ? concept : null,
   };
+}
+
+export function resolveScreenshots(project: Project): ResolvedScreenshot[] {
+  // A project without a public address shows its name in the address bar
+  const url = (page: string) =>
+    project.liveUrl ? new URL(project.liveUrl).host + page : project.name;
+
+  return project.screenshots.map((shot, i) =>
+    resolveShot(shot, `/media/projects/${project.slug}/${i + 1}`, url(shot.page)),
+  );
+}
+
+export function resolveJobScreenshots(job: Job): ResolvedScreenshot[] {
+  const { host } = new URL(job.companyUrl);
+
+  return job.screenshots.map((shot, i) =>
+    resolveShot(shot, `/media/experience/${job.slug}/${i + 1}`, host + shot.page),
+  );
 }
